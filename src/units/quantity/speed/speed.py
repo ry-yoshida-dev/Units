@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Self, overload
+from typing import TYPE_CHECKING, Self, overload, override
 
-from typing_extensions import override
+from array_type import NumericArray
 
-from ...types import NumericArray, as_numeric_array
+from ...types import as_numeric_array
 from ..length import Length
 from ..quantity import LinearQuantity
 from ..time import Time

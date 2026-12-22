@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Self, overload
+from typing import Self, overload, override
 
-from typing_extensions import override
+from array_type import NumericArray
 
 from ...prefix import MetricPrefix
-from ...types import NumericArray, as_numeric_array
+from ...types import as_numeric_array
 from ..area import Area
 from ..length import Length
 from ..quantity import LinearQuantity

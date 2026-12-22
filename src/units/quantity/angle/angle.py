@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Self
+from typing import Self, override
 
 import numpy as np
-from typing_extensions import override
+from array_type import NumericArray
 
-from ...types import NumericArray, as_numeric_array
+from ...types import as_numeric_array
 from ..quantity import LinearQuantity
 from .degrees_minutes_seconds import DegreesMinutesSeconds
 from .unit import AngleUnit

@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Self, overload
+from typing import TYPE_CHECKING, Self, overload, override
 
-from typing_extensions import override
+from array_type import NumericArray
 
 from ...prefix import MetricPrefix
-from ...types import NumericArray
 from ..quantity import LinearQuantity
 from .unit import TimeUnit
 

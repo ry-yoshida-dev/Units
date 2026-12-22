@@ -1,11 +1,10 @@
-"""Shared NumPy array type aliases for physical quantity values."""
+"""Narrowing helper for NumPy arrays of physical quantity values."""
 
-from typing import TypeAlias, cast
+from typing import cast
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
-
-NumericArray: TypeAlias = NDArray[np.integer | np.floating]
 
 
 def as_numeric_array(array: NDArray[np.number]) -> NumericArray:

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from array_type import NumericArray
+
 from ...prefix import MetricPrefix
-from ...types import NumericArray
 from ..quantity import LinearQuantity
 from .unit import MassUnit
 

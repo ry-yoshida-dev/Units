@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import override
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
-from typing_extensions import override
 
-from ...types import NumericArray, as_numeric_array
+from ...types import as_numeric_array
 
 SEXAGESIMAL_BASE: int = 60
 SECONDS_PER_DEGREE: int = SEXAGESIMAL_BASE * SEXAGESIMAL_BASE

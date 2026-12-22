@@ -3,9 +3,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import numpy as np
+from array_type import NumericArray
 
 from ...prefix import MetricPrefix
-from ...types import NumericArray, as_numeric_array
+from ...types import as_numeric_array
 from ..quantity import LinearQuantity
 from .unit import PressureUnit
 

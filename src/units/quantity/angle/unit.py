@@ -1,6 +1,5 @@
 import math
-
-from typing_extensions import override
+from typing import override
 
 from ..unit import LinearUnit
 

@@ -1,3 +1,5 @@
+from array_type import NumericArray
+
 from .prefix import MetricPrefix
 from .quantity import (
     Angle,
@@ -24,7 +26,6 @@ from .quantity import (
     Volume,
     VolumeUnit,
 )
-from .types import NumericArray
 
 __all__ = [
     # length

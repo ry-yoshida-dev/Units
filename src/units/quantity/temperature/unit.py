@@ -1,7 +1,9 @@
-from typing_extensions import override
+from typing import override
+
+from array_type import NumericArray
 
 from ...prefix import MetricPrefix
-from ...types import NumericArray, as_numeric_array
+from ...types import as_numeric_array
 from ..unit import Unit
 
 

@@ -1,26 +1,25 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar, cast, overload
+from typing import TYPE_CHECKING, ClassVar, TypeVar, cast, overload, override
 
 import numpy as np
-from typing_extensions import override
+from array_type import NumericArray
 
 from ..prefix import MetricPrefix
-from ..types import NumericArray, as_numeric_array
+from ..types import as_numeric_array
 from .unit import LinearUnit, Unit
 
 if TYPE_CHECKING:
     from typing import Self
 
-UnitT = TypeVar("UnitT", bound=Unit)
 LinearUnitT = TypeVar("LinearUnitT", bound=LinearUnit)
 
 EQUALITY_TOLERANCE: float = 1e-9
 
 
 @dataclass
-class Quantity(Generic[UnitT]):
+class Quantity[UnitT: Unit]:
     """
     Base container for the values of a physical quantity.
 

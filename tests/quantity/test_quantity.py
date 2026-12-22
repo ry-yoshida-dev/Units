@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TypeVar, cast
+from typing import cast
 
 import numpy as np
 import pytest
@@ -8,8 +8,6 @@ import pytest
 import units
 from units.quantity.quantity import LinearQuantity, Quantity
 from units.quantity.unit import LinearUnit, Unit
-
-UnitT = TypeVar("UnitT", bound=Unit)
 
 
 def all_subclasses(cls: type[object]) -> list[type[object]]:
@@ -31,11 +29,11 @@ LINEAR_QUANTITIES: list[type[LinearQuantity[LinearUnit]]] = [
 ]
 
 
-def base_unit(quantity: type[Quantity[UnitT]]) -> UnitT:
+def base_unit[UnitT: Unit](quantity: type[Quantity[UnitT]]) -> UnitT:
     return quantity.from_base(np.array([0.0])).unit
 
 
-def unit_enum(quantity: type[Quantity[UnitT]]) -> type[UnitT]:
+def unit_enum[UnitT: Unit](quantity: type[Quantity[UnitT]]) -> type[UnitT]:
     return type(base_unit(quantity))
 
 

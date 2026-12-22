@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import NumericArray
 
-from ...types import NumericArray, as_numeric_array
+from ...types import as_numeric_array
 from ..quantity import Quantity
 from .unit import TemperatureUnit
 
