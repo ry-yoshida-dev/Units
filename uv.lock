@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-15T02:41:22.47121Z"
+exclude-newer = "2026-12-15T03:32:19.983966Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -458,7 +458,6 @@ source = { editable = "." }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
-    { name = "typing-extensions" },
 ]
 
 [package.dev-dependencies]
@@ -473,7 +472,6 @@ dev = [
 requires-dist = [
     { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4" },
     { name = "numpy" },
-    { name = "typing-extensions", specifier = ">=4.4" },
 ]
 
 [package.metadata.requires-dev]
