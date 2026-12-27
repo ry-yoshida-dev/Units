@@ -1,4 +1,4 @@
-from .speed import Speed
+from .quantity import Speed
 from .unit import SpeedUnit
 
 __all__ = [

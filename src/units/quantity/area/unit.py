@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class AreaUnit(LinearUnit):
@@ -34,69 +33,12 @@ class AreaUnit(LinearUnit):
         The cho, 3000 tsubo. It takes no prefix.
     """
 
-    SQUARE_METER = "m2"
-    ARE = "a"
-    SQUARE_FOOT = "ft2"
-    ACRE = "acre"
-    TSUBO = "tsubo"
-    JO = "jo"
-    SE = "se"
-    TAN = "tan"
-    CHO = "cho"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of square meters in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to square meters.
-        """
-        match self:
-            case AreaUnit.SQUARE_METER:
-                return 1
-            case AreaUnit.ARE:
-                return 100
-            case AreaUnit.SQUARE_FOOT:
-                return 0.09290304
-            case AreaUnit.ACRE:
-                return 4046.8564224
-            case AreaUnit.TSUBO:
-                return 400 / 121
-            case AreaUnit.JO:
-                return 1.62
-            case AreaUnit.SE:
-                return 12000 / 121
-            case AreaUnit.TAN:
-                return 120000 / 121
-            case AreaUnit.CHO:
-                return 1200000 / 121
-
-    @property
-    @override
-    def prefix_power(self) -> int:
-        """
-        Return the power a prefix is raised to when scaling this unit.
-
-        Returns
-        -------
-        int
-            2 for the square meter, whose prefix scales its side, and 1 otherwise.
-        """
-        return 2 if self is AreaUnit.SQUARE_METER else 1
-
-    @property
-    @override
-    def is_prefixable(self) -> bool:
-        """
-        Return whether this unit takes an SI prefix.
-
-        Returns
-        -------
-        bool
-            True only for the square meter and the are.
-        """
-        return self in (AreaUnit.SQUARE_METER, AreaUnit.ARE)
+    SQUARE_METER = UnitDefinition("m2", factor=1.0, is_prefixable=True, prefix_power=2)
+    ARE = UnitDefinition("a", factor=100.0, is_prefixable=True)
+    SQUARE_FOOT = UnitDefinition("ft2", factor=0.09290304)
+    ACRE = UnitDefinition("acre", factor=4046.8564224)
+    TSUBO = UnitDefinition("tsubo", factor=400 / 121)
+    JO = UnitDefinition("jo", factor=1.62)
+    SE = UnitDefinition("se", factor=12000 / 121)
+    TAN = UnitDefinition("tan", factor=120000 / 121)
+    CHO = UnitDefinition("cho", factor=1200000 / 121)

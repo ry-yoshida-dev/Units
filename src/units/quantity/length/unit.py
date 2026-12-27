@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class LengthUnit(LinearUnit):
@@ -34,59 +33,13 @@ class LengthUnit(LinearUnit):
         The ri, 12960 shaku.
     """
 
-    M = "m"
-    INCH = "inch"
-    FOOT = "ft"
-    YARD = "yd"
-    MILE = "mi"
-    NAUTICAL_MILE = "nmi"
-    SUN = "sun"
-    SHAKU = "shaku"
-    KEN = "ken"
-    RI = "ri"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of meters in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to meters.
-        """
-        match self:
-            case LengthUnit.M:
-                return 1
-            case LengthUnit.INCH:
-                return 0.0254
-            case LengthUnit.FOOT:
-                return 0.3048
-            case LengthUnit.YARD:
-                return 0.9144
-            case LengthUnit.MILE:
-                return 1609.344
-            case LengthUnit.NAUTICAL_MILE:
-                return 1852
-            case LengthUnit.SUN:
-                return 1 / 33
-            case LengthUnit.SHAKU:
-                return 10 / 33
-            case LengthUnit.KEN:
-                return 20 / 11
-            case LengthUnit.RI:
-                return 43200 / 11
-
-    @property
-    @override
-    def is_prefixable(self) -> bool:
-        """
-        Return whether this unit takes an SI prefix.
-
-        Returns
-        -------
-        bool
-            True only for the meter.
-        """
-        return self is LengthUnit.M
+    M = UnitDefinition("m", factor=1.0, is_prefixable=True)
+    INCH = UnitDefinition("inch", factor=0.0254)
+    FOOT = UnitDefinition("ft", factor=0.3048)
+    YARD = UnitDefinition("yd", factor=0.9144)
+    MILE = UnitDefinition("mi", factor=1609.344)
+    NAUTICAL_MILE = UnitDefinition("nmi", factor=1852.0)
+    SUN = UnitDefinition("sun", factor=1 / 33)
+    SHAKU = UnitDefinition("shaku", factor=10 / 33)
+    KEN = UnitDefinition("ken", factor=20 / 11)
+    RI = UnitDefinition("ri", factor=43200 / 11)

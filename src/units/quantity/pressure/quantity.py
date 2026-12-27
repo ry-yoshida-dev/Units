@@ -7,7 +7,7 @@ from array_type import NumericArray
 
 from ...prefix import MetricPrefix
 from ...types import as_numeric_array
-from ..quantity import LinearQuantity
+from ..linear_quantity import LinearQuantity
 from .unit import PressureUnit
 
 if TYPE_CHECKING:

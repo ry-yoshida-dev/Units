@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "units"
-version = "0.1.0"
+version = "0.2.0"
 authors = [
   { name="Ryuto Yoshida"},
 ]
@@ -18,8 +18,8 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "numpy",
     "array-type>=0.1.0",
+    "numpy>=2.2",
 ]
 
 [project.urls]
@@ -64,7 +64,7 @@ strict = true
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "D"]
+select = ["E", "F", "W", "I", "UP", "B", "D", "ANN", "ISC001", "ISC002", "PGH003"]
 # Only public classes, methods, and functions need docstrings, and multi-line ones are the local style.
 ignore = ["E501", "D100", "D104", "D105", "D200"]
 

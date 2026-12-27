@@ -1,23 +1,64 @@
 from enum import Enum
-from typing import override
+from typing import Self
 
-import numpy as np
 from array_type import NumericArray
 
 from ..prefix import MetricPrefix
 from ..types import as_numeric_array
+from .unit_definition import UnitDefinition
 
 
 class Unit(Enum):
     """
     Base enum for units, without any prefix.
 
-    A unit takes no prefix unless it overrides `is_prefixable`. Subclasses define how a
-    value converts to and from the base unit of their quantity.
+    Each member is declared with a `UnitDefinition`, such as
+    `FOOT = UnitDefinition("ft", factor=0.3048)`, and is valued by its symbol, so
+    `LengthUnit("ft")` is `LengthUnit.FOOT`.
     """
 
-    # Every unit is valued by its symbol; declared so the base class knows the type.
     _value_: str
+
+    # Type checkers read the lookup of a member by its symbol, `LengthUnit("ft")`, as a
+    # call of these, so they accept a string although a declaration must not use one.
+    def __new__(cls, definition: UnitDefinition | str) -> Self:
+        """Create a member valued by the symbol of its definition."""
+        member = object.__new__(cls)
+        member._value_ = cls._require_definition(definition).symbol
+        return member
+
+    def __init__(self, definition: UnitDefinition | str) -> None:
+        self._definition: UnitDefinition = self._require_definition(definition)
+
+    @staticmethod
+    def _require_definition(definition: UnitDefinition | str) -> UnitDefinition:
+        if isinstance(definition, str):
+            raise TypeError(f"declare {definition!r} with a UnitDefinition")
+        return definition
+
+    @property
+    def factor(self) -> float:
+        """
+        Return the number of base units in one of this unit, without a prefix.
+
+        Returns
+        -------
+        float
+            The conversion factor to the base unit, ignoring any offset.
+        """
+        return self._definition.factor
+
+    @property
+    def offset(self) -> float:
+        """
+        Return the value added to a value in this unit before scaling it.
+
+        Returns
+        -------
+        float
+            Zero unless the zero of this unit differs from that of the base unit.
+        """
+        return self._definition.offset
 
     @property
     def is_prefixable(self) -> bool:
@@ -29,7 +70,7 @@ class Unit(Enum):
         bool
             False for units outside the metric system, such as the tsubo.
         """
-        return False
+        return self._definition.is_prefixable
 
     @property
     def prefix_power(self) -> int:
@@ -42,7 +83,7 @@ class Unit(Enum):
             2 for the square meter, whose prefix scales its side, and 1 for a unit
             whose prefix scales the unit itself.
         """
-        return 1
+        return self._definition.prefix_power
 
     def validate_prefix(self, prefix: MetricPrefix) -> None:
         """
@@ -55,11 +96,20 @@ class Unit(Enum):
 
         Raises
         ------
+        TypeError
+            If the prefix is not a `MetricPrefix`.
         ValueError
             If a prefix other than `MetricPrefix.NONE` is given to a unit that takes none.
         """
+        self._require_prefix(prefix)
         if prefix is not MetricPrefix.NONE and not self.is_prefixable:
             raise ValueError(f"{self._value_} takes no prefix: {prefix.value}")
+
+    # Takes any object, since callers without a type checker may give a string or None.
+    @staticmethod
+    def _require_prefix(prefix: object) -> None:
+        if not isinstance(prefix, MetricPrefix):
+            raise TypeError(f"prefix must be a MetricPrefix, given: {prefix!r}")
 
     def symbol(self, prefix: MetricPrefix = MetricPrefix.NONE) -> str:
         """
@@ -89,17 +139,21 @@ class Unit(Enum):
         Returns
         -------
         float
-            The size of one step, ignoring any offset between the scales.
-        """
-        return float(
-            self.to_base(np.array(1.0), prefix) - self.to_base(np.array(0.0), prefix)
-        )
+            Ten to the prefix exponent times `prefix_power`, times `factor`, ignoring
+            any offset between the scales.
 
-    # An Enum cannot also be an ABC, so this stands in for an abstract method.
+        Raises
+        ------
+        TypeError
+            If the prefix is not a `MetricPrefix`.
+        ValueError
+            If a prefix other than `MetricPrefix.NONE` is given to a unit that takes none.
+        """
+        self.validate_prefix(prefix)
+        return 10.0 ** (prefix.exponent * self.prefix_power) * self.factor
+
     def to_base(
-        self,
-        value: NumericArray,  # pyright: ignore[reportUnusedParameter]
-        prefix: MetricPrefix = MetricPrefix.NONE,  # pyright: ignore[reportUnusedParameter]
+        self, value: NumericArray, prefix: MetricPrefix = MetricPrefix.NONE
     ) -> NumericArray:
         """
         Convert values in this unit to the base unit of the quantity.
@@ -116,13 +170,10 @@ class Unit(Enum):
         NumericArray
             The values in the base unit.
         """
-        raise NotImplementedError
+        return as_numeric_array((value + self.offset) * self.scale(prefix))
 
-    # An Enum cannot also be an ABC, so this stands in for an abstract method.
     def from_base(
-        self,
-        value: NumericArray,  # pyright: ignore[reportUnusedParameter]
-        prefix: MetricPrefix = MetricPrefix.NONE,  # pyright: ignore[reportUnusedParameter]
+        self, value: NumericArray, prefix: MetricPrefix = MetricPrefix.NONE
     ) -> NumericArray:
         """
         Convert values in the base unit of the quantity to this unit.
@@ -139,56 +190,4 @@ class Unit(Enum):
         NumericArray
             The values in this unit.
         """
-        raise NotImplementedError
-
-
-class LinearUnit(Unit):
-    """
-    Base enum for units that differ from the base unit only by a factor.
-    """
-
-    @property
-    def factor(self) -> float:
-        """
-        Return the number of base units in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to the base unit.
-        """
-        raise NotImplementedError
-
-    def prefixed_factor(self, prefix: MetricPrefix = MetricPrefix.NONE) -> float:
-        """
-        Return the number of base units in one of this unit with a prefix.
-
-        Parameters
-        ----------
-        prefix: MetricPrefix
-            The prefix, or `MetricPrefix.NONE` for the unit itself.
-
-        Returns
-        -------
-        float
-            Ten to the prefix exponent times `prefix_power`, times `factor`.
-
-        Raises
-        ------
-        ValueError
-            If a prefix other than `MetricPrefix.NONE` is given to a unit that takes none.
-        """
-        self.validate_prefix(prefix)
-        return 10.0 ** (prefix.exponent * self.prefix_power) * self.factor
-
-    @override
-    def to_base(
-        self, value: NumericArray, prefix: MetricPrefix = MetricPrefix.NONE
-    ) -> NumericArray:
-        return as_numeric_array(value * self.prefixed_factor(prefix))
-
-    @override
-    def from_base(
-        self, value: NumericArray, prefix: MetricPrefix = MetricPrefix.NONE
-    ) -> NumericArray:
-        return as_numeric_array(value / self.prefixed_factor(prefix))
+        return as_numeric_array(value / self.scale(prefix) - self.offset)

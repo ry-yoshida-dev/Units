@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:12:32.152578Z"
+exclude-newer = "2026-12-20T00:44:25.610445Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -460,7 +460,7 @@ wheels = [
 
 [[package]]
 name = "units"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
@@ -478,7 +478,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "array-type", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "numpy" },
+    { name = "numpy", specifier = ">=2.2" },
 ]
 
 [package.metadata.requires-dev]

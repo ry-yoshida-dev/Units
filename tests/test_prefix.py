@@ -26,4 +26,4 @@ from units import MetricPrefix
     ],
 )
 def test_factor_is_the_power_of_ten(prefix: MetricPrefix, factor: float) -> None:
-    assert prefix.factor == pytest.approx(factor)
+    assert prefix.factor == factor

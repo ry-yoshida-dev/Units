@@ -1,4 +1,4 @@
-from .temperature import Temperature
+from .quantity import Temperature
 from .unit import TemperatureUnit
 
 __all__ = [

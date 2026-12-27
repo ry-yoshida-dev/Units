@@ -9,7 +9,7 @@ This module provides utilities for working with absolute temperatures and units,
 | Component | Description |
 |-----------|-------------|
 | [unit.py](./unit.py) | Enum defining temperature units (K, °C, °F, °R) with the offset and scale of their conversion to kelvin. |
-| [temperature.py](./temperature.py) | Container class for absolute temperatures with unit conversion and subtraction. |
+| [quantity.py](./quantity.py) | Container class for absolute temperatures with unit conversion and subtraction. |
 
 ## Examples
 

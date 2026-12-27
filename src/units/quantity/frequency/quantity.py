@@ -7,7 +7,7 @@ from array_type import NumericArray
 from ...prefix import MetricPrefix
 from ...types import as_numeric_array
 from ..length import Length
-from ..quantity import LinearQuantity
+from ..linear_quantity import LinearQuantity
 from ..speed import Speed
 from ..time import Time
 from .unit import FrequencyUnit
@@ -90,5 +90,5 @@ class Frequency(
         if isinstance(other, Time):
             return as_numeric_array(self.base_value * other.base_value)
         if isinstance(other, Length):
-            return Speed.from_base(as_numeric_array(self.base_value * other.base_value))
+            return other * self
         return super().__mul__(other)

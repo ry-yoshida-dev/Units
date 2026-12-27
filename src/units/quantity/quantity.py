@@ -1,21 +1,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, TypeVar, cast, overload, override
+from typing import TYPE_CHECKING, ClassVar, cast, override
 
 import numpy as np
 from array_type import NumericArray
 
 from ..prefix import MetricPrefix
-from ..types import as_numeric_array
-from .unit import LinearUnit, Unit
+from ..types import as_floating_array, as_numeric_array
+from .unit import Unit
 
 if TYPE_CHECKING:
     from typing import Self
 
-LinearUnitT = TypeVar("LinearUnitT", bound=LinearUnit)
-
 EQUALITY_TOLERANCE: float = 1e-9
+# Two single-precision conversions of one value differ by a few units in the last place.
+EQUALITY_TOLERANCE_EPSILONS: int = 8
 
 
 @dataclass
@@ -30,7 +30,8 @@ class Quantity[UnitT: Unit]:
     Parameters
     ----------
     value: NumericArray
-        The values of the quantity.
+        The integer or floating values of the quantity. A plain number is stored as a
+        zero-dimensional array.
     unit: UnitT
         The unit of the values.
     prefix: MetricPrefix
@@ -39,7 +40,8 @@ class Quantity[UnitT: Unit]:
     Raises
     ------
     TypeError
-        If the unit belongs to another quantity.
+        If the values are neither integers nor floating-point numbers, the unit belongs
+        to another quantity, or the prefix is not a `MetricPrefix`.
     ValueError
         If a negative value is given to an unsigned quantity, or a prefix is given to a
         unit that takes none.
@@ -65,6 +67,7 @@ class Quantity[UnitT: Unit]:
             cls._is_signed = is_signed
 
     def __post_init__(self) -> None:
+        self.value = self._validated_value(self.value)
         self._validate_unit(self.unit)
         if not self._is_signed and np.any(self.value < 0):
             raise ValueError(f"{type(self).__name__} value must not be negative")
@@ -75,6 +78,16 @@ class Quantity[UnitT: Unit]:
         # A ClassVar cannot be typed by the class type parameter, so the unit given to
         # `__init_subclass__` is narrowed here. `__post_init__` checks every unit against it.
         return cast(UnitT, cls._base_unit)
+
+    @classmethod
+    def _validated_value(cls, value: NumericArray) -> NumericArray:
+        array: NumericArray = as_numeric_array(value)
+        # Signed, unsigned and floating; `np.integer` would also match a timedelta.
+        if array.dtype.kind not in "iuf":
+            raise TypeError(
+                f"{cls.__name__} takes integer or floating values, given: {array.dtype}"
+            )
+        return array
 
     def _validate_unit(self, unit: Unit) -> None:
         unit_type: type[Unit] = type(self._base_unit)
@@ -179,19 +192,30 @@ class Quantity[UnitT: Unit]:
         Compare with another quantity of the same type in its base unit.
 
         The absolute tolerance follows the finer of the two units, since a fixed one in the
-        base unit would make small values such as 1 nm and 2 nm equal.
+        base unit would make small values such as 1 nm and 2 nm equal. Values stored in less
+        than double precision are compared as closely as their dtype can represent them.
         """
         if type(other) is not type(self):
             return False
-        absolute_tolerance: float = EQUALITY_TOLERANCE * min(
-            self.unit.scale(self.prefix), other.unit.scale(other.prefix)
+        if self.value.shape != other.value.shape:
+            return False
+        base_value: NumericArray = self.base_value
+        other_base_value: NumericArray = other.base_value
+        tolerance: float = max(
+            EQUALITY_TOLERANCE,
+            *(
+                EQUALITY_TOLERANCE_EPSILONS
+                * float(np.finfo(as_floating_array(array).dtype).eps)
+                for array in (base_value, other_base_value)
+            ),
         )
-        return np.shape(self.value) == np.shape(other.value) and bool(
+        return bool(
             np.allclose(
-                self.base_value,
-                other.base_value,
-                rtol=EQUALITY_TOLERANCE,
-                atol=absolute_tolerance,
+                base_value,
+                other_base_value,
+                rtol=tolerance,
+                atol=tolerance
+                * min(self.unit.scale(self.prefix), other.unit.scale(other.prefix)),
             )
         )
 
@@ -204,137 +228,3 @@ class Quantity[UnitT: Unit]:
     def __repr__(self) -> str:
         """Return the values with the unit and prefix members."""
         return f"{type(self).__name__}(value={self.value}, unit={self.unit}, prefix={self.prefix})"
-
-
-class LinearQuantity(Quantity[LinearUnitT]):
-    """
-    Base container for quantities with sums and scalar products.
-
-    Sums are returned in the base unit, and scalar products and quotients keep the unit
-    and prefix. Dividing by the same quantity returns a plain ratio. Arithmetic with any
-    other quantity raises `TypeError` unless a subclass defines it.
-    """
-
-    def __add__(self, other: Self) -> Self:
-        """
-        Add a quantity of the same type.
-
-        Returns
-        -------
-        Self
-            The sum in the base unit.
-        """
-        if type(other) is not type(self):
-            return NotImplemented
-        return self.from_base(as_numeric_array(self.base_value + other.base_value))
-
-    def __sub__(self, other: Self) -> Self:
-        """
-        Subtract a quantity of the same type.
-
-        Returns
-        -------
-        Self
-            The difference in the base unit.
-        """
-        if type(other) is not type(self):
-            return NotImplemented
-        return self.from_base(as_numeric_array(self.base_value - other.base_value))
-
-    def __neg__(self) -> Self:
-        """
-        Negate the quantity.
-
-        Returns
-        -------
-        Self
-            The negated quantity in the same unit and prefix.
-
-        Raises
-        ------
-        TypeError
-            If the quantity is unsigned.
-        """
-        if not self._is_signed:
-            raise TypeError(f"bad operand type for unary -: '{type(self).__name__}'")
-        return type(self)(
-            value=as_numeric_array(-self.value), unit=self.unit, prefix=self.prefix
-        )
-
-    def __mul__(self, other: float | NumericArray) -> Self:
-        """
-        Multiply by a scalar.
-
-        Parameters
-        ----------
-        other: float | NumericArray
-            The scalar to multiply by.
-
-        Returns
-        -------
-        Self
-            The multiplied quantity in the same unit and prefix.
-        """
-        if isinstance(other, Quantity):
-            return NotImplemented
-        return type(self)(
-            value=as_numeric_array(self.value * other),
-            unit=self.unit,
-            prefix=self.prefix,
-        )
-
-    def __rmul__(self, other: float | NumericArray) -> Self:
-        """
-        Multiply by a scalar (right multiplication).
-
-        Parameters
-        ----------
-        other: float | NumericArray
-            The scalar to multiply by.
-
-        Returns
-        -------
-        Self
-            The multiplied quantity in the same unit and prefix.
-        """
-        if isinstance(other, Quantity):
-            return NotImplemented
-        return type(self)(
-            value=as_numeric_array(self.value * other),
-            unit=self.unit,
-            prefix=self.prefix,
-        )
-
-    @overload
-    def __truediv__(self, other: LinearQuantity[LinearUnitT]) -> NumericArray: ...
-
-    @overload
-    def __truediv__(self, other: float | NumericArray) -> Self: ...
-
-    def __truediv__(
-        self, other: LinearQuantity[LinearUnitT] | float | NumericArray
-    ) -> Self | NumericArray:
-        """
-        Divide by a quantity of the same type or a scalar.
-
-        Parameters
-        ----------
-        other: Self | float | NumericArray
-            The quantity or scalar to divide by.
-
-        Returns
-        -------
-        Self | NumericArray
-            If dividing by the same quantity, returns a NumericArray (ratio).
-            If dividing by float or NumericArray, returns the quantity in the same unit
-            and prefix.
-        """
-        if isinstance(other, Quantity):
-            if type(other) is not type(self):
-                return NotImplemented
-            return as_numeric_array(self.base_value / other.base_value)
-        return type(self)(
-            value=as_numeric_array(self.value / other),
-            unit=self.unit,
-            prefix=self.prefix,
-        )

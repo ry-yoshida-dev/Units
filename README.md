@@ -10,7 +10,7 @@ See [src/units/README.md](src/units/README.md) for package details.
 From the project root:
 
 ```bash
-pip install -e .
+pip install . --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
 ```
 
 ## Usage

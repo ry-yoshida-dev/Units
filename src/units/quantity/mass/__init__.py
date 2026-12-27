@@ -1,4 +1,4 @@
-from .mass import Mass
+from .quantity import Mass
 from .unit import MassUnit
 
 __all__ = [

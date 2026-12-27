@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class VolumeUnit(LinearUnit):
@@ -28,63 +27,10 @@ class VolumeUnit(LinearUnit):
         The sho, 2401/1331 liters. It takes no prefix.
     """
 
-    CUBIC_METER = "m3"
-    LITER = "L"
-    CUBIC_FOOT = "ft3"
-    US_GALLON = "gal"
-    IMPERIAL_GALLON = "imp gal"
-    GO = "go"
-    SHO = "sho"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of cubic meters in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to cubic meters.
-        """
-        match self:
-            case VolumeUnit.CUBIC_METER:
-                return 1
-            case VolumeUnit.LITER:
-                return 1e-3
-            case VolumeUnit.CUBIC_FOOT:
-                return 0.028316846592
-            case VolumeUnit.US_GALLON:
-                return 3.785411784e-3
-            case VolumeUnit.IMPERIAL_GALLON:
-                return 4.54609e-3
-            case VolumeUnit.GO:
-                return 2401 / 13310000
-            case VolumeUnit.SHO:
-                return 2401 / 1331000
-
-    @property
-    @override
-    def prefix_power(self) -> int:
-        """
-        Return the power a prefix is raised to when scaling this unit.
-
-        Returns
-        -------
-        int
-            3 for the cubic meter, whose prefix scales its side, and 1 otherwise.
-        """
-        return 3 if self is VolumeUnit.CUBIC_METER else 1
-
-    @property
-    @override
-    def is_prefixable(self) -> bool:
-        """
-        Return whether this unit takes an SI prefix.
-
-        Returns
-        -------
-        bool
-            True only for the cubic meter and the liter.
-        """
-        return self in (VolumeUnit.CUBIC_METER, VolumeUnit.LITER)
+    CUBIC_METER = UnitDefinition("m3", factor=1.0, is_prefixable=True, prefix_power=3)
+    LITER = UnitDefinition("L", factor=1e-3, is_prefixable=True)
+    CUBIC_FOOT = UnitDefinition("ft3", factor=0.028316846592)
+    US_GALLON = UnitDefinition("gal", factor=3.785411784e-3)
+    IMPERIAL_GALLON = UnitDefinition("imp gal", factor=4.54609e-3)
+    GO = UnitDefinition("go", factor=2401 / 13310000)
+    SHO = UnitDefinition("sho", factor=2401 / 1331000)

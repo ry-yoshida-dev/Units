@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class MassUnit(LinearUnit):
@@ -30,53 +29,11 @@ class MassUnit(LinearUnit):
         The kan, 1000 momme.
     """
 
-    GRAM = "g"
-    TONNE = "t"
-    POUND = "lb"
-    OUNCE = "oz"
-    CARAT = "ct"
-    MOMME = "momme"
-    KIN = "kin"
-    KAN = "kan"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of grams in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to grams.
-        """
-        match self:
-            case MassUnit.GRAM:
-                return 1
-            case MassUnit.TONNE:
-                return 1e6
-            case MassUnit.POUND:
-                return 453.59237
-            case MassUnit.OUNCE:
-                return 28.349523125
-            case MassUnit.CARAT:
-                return 0.2
-            case MassUnit.MOMME:
-                return 3.75
-            case MassUnit.KIN:
-                return 600
-            case MassUnit.KAN:
-                return 3750
-
-    @property
-    @override
-    def is_prefixable(self) -> bool:
-        """
-        Return whether this unit takes an SI prefix.
-
-        Returns
-        -------
-        bool
-            True only for the gram and the tonne.
-        """
-        return self in (MassUnit.GRAM, MassUnit.TONNE)
+    GRAM = UnitDefinition("g", factor=1.0, is_prefixable=True)
+    TONNE = UnitDefinition("t", factor=1e6, is_prefixable=True)
+    POUND = UnitDefinition("lb", factor=453.59237)
+    OUNCE = UnitDefinition("oz", factor=28.349523125)
+    CARAT = UnitDefinition("ct", factor=0.2)
+    MOMME = UnitDefinition("momme", factor=3.75)
+    KIN = UnitDefinition("kin", factor=600.0)
+    KAN = UnitDefinition("kan", factor=3750.0)

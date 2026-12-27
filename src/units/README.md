@@ -8,7 +8,7 @@ This package provides utilities for working with physical quantities and units. 
 
 | Component | Description |
 |-----------|-------------|
-| [types.py](./types.py) | `as_numeric_array`, which narrows a NumPy numeric array to integer or floating dtype. |
+| [types.py](./types.py) | `as_numeric_array`, which narrows a NumPy numeric value to an integer or floating array, and `as_floating_array`, which converts integers to double precision. |
 | [prefix.py](./prefix.py) | Enum defining the SI prefixes from peta to femto, plus `NONE` for no prefix, and their factors. |
 | [quantity](./quantity/) | Physical quantities, each with a container class and a unit enum. |
 

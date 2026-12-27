@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class SoundPressureLevelUnit(LinearUnit):
@@ -15,22 +14,5 @@ class SoundPressureLevelUnit(LinearUnit):
         The bel, 10 decibels.
     """
 
-    DECIBEL = "dB"
-    BEL = "B"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of decibels in one of this unit.
-
-        Returns
-        -------
-        float
-            The conversion factor to decibels.
-        """
-        match self:
-            case SoundPressureLevelUnit.DECIBEL:
-                return 1
-            case SoundPressureLevelUnit.BEL:
-                return 10
+    DECIBEL = UnitDefinition("dB", factor=1.0)
+    BEL = UnitDefinition("B", factor=10.0)

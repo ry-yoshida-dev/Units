@@ -7,7 +7,7 @@ import numpy as np
 from array_type import NumericArray
 from numpy.typing import NDArray
 
-from ...types import as_numeric_array
+from ...types import as_floating_array, as_numeric_array
 
 SEXAGESIMAL_BASE: int = 60
 SECONDS_PER_DEGREE: int = SEXAGESIMAL_BASE * SEXAGESIMAL_BASE
@@ -124,7 +124,9 @@ class DegreesMinutesSeconds:
             raise ValueError("Degrees, minutes and seconds must be non-negative")
         total_seconds: NumericArray = as_numeric_array(
             np.round(
-                degrees * SECONDS_PER_DEGREE + minutes * SEXAGESIMAL_BASE + seconds,
+                as_floating_array(degrees) * SECONDS_PER_DEGREE
+                + as_floating_array(minutes) * SEXAGESIMAL_BASE
+                + as_floating_array(seconds),
                 SECONDS_ROUNDING_DECIMALS,
             )
         )
@@ -159,9 +161,9 @@ class DegreesMinutesSeconds:
             The signed angle in arcseconds.
         """
         magnitude: NumericArray = as_numeric_array(
-            self.degrees * SECONDS_PER_DEGREE
-            + self.minutes * SEXAGESIMAL_BASE
-            + self.seconds
+            as_floating_array(self.degrees) * SECONDS_PER_DEGREE
+            + as_floating_array(self.minutes) * SEXAGESIMAL_BASE
+            + as_floating_array(self.seconds)
         )
         return as_numeric_array(np.where(self.is_negative, -magnitude, magnitude))
 
@@ -171,7 +173,10 @@ class DegreesMinutesSeconds:
         if not isinstance(other, DegreesMinutesSeconds):
             return False
         return self.degrees.shape == other.degrees.shape and np.allclose(
-            self.total_seconds, other.total_seconds, atol=EQUALITY_TOLERANCE_SECONDS
+            self.total_seconds,
+            other.total_seconds,
+            rtol=0.0,
+            atol=EQUALITY_TOLERANCE_SECONDS,
         )
 
     def __len__(self) -> int:

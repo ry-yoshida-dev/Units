@@ -298,3 +298,31 @@ def test_normalized_rejects_non_1d_arrays() -> None:
             seconds=np.array([[0.0]]),
             is_negative=np.array([[False]]),
         )
+
+
+def test_equality_tells_apart_large_angles_by_less_than_a_second() -> None:
+    def longitude(seconds: float) -> DegreesMinutesSeconds:
+        return DegreesMinutesSeconds(
+            degrees=np.array([139.0]),
+            minutes=np.array([45.0]),
+            seconds=np.array([seconds]),
+            is_negative=np.array([False]),
+        )
+
+    assert longitude(0.0) != longitude(4.0)
+    assert longitude(0.0) != longitude(0.001)
+    assert longitude(0.0) == longitude(1e-7)
+
+
+@pytest.mark.parametrize("dtype", [np.uint8, np.int16, np.uint16, np.int64])
+def test_integer_components_do_not_overflow(dtype: type[np.integer]) -> None:
+    degrees, minutes, seconds = (
+        np.array([value], dtype=dtype) for value in (100, 30, 15)
+    )
+    is_negative = np.array([True])
+    expected = np.array([-(100 * 3600 + 30 * 60 + 15.0)])
+    for angle in [
+        DegreesMinutesSeconds(degrees, minutes, seconds, is_negative),
+        DegreesMinutesSeconds.normalized(degrees, minutes, seconds, is_negative),
+    ]:
+        assert np.array_equal(angle.total_seconds, expected)

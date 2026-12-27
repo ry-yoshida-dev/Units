@@ -370,3 +370,22 @@ def test_gradian_and_turn_properties() -> None:
     angle: Angle = make_angle([180.0], AngleUnit.DEGREE)
     assert np.allclose(angle.gradian, np.array([200.0]))
     assert np.allclose(angle.turn, np.array([0.5]))
+
+
+def test_trigonometric_functions_of_small_integers_are_double_precision() -> None:
+    angle: Angle = Angle(value=np.array([1], dtype=np.uint8), unit=AngleUnit.RADIAN)
+    assert angle.sin.dtype == np.float64
+    assert np.array_equal(angle.sin, np.array([math.sin(1.0)]))
+    assert np.array_equal(angle.cos, np.array([math.cos(1.0)]))
+    assert np.array_equal(angle.tan, np.array([math.tan(1.0)]))
+
+
+def test_a_subclass_adds_to_an_angle_and_keeps_its_type() -> None:
+    class Heading(Angle):
+        pass
+
+    heading = Heading(value=np.array([10.0]), unit=AngleUnit.DEGREE)
+    total = heading + make_angle([20.0], AngleUnit.DEGREE)
+    assert type(total) is Heading
+    assert total.unit is AngleUnit.RADIAN
+    assert np.allclose(total.degree, np.array([30.0]))

@@ -6,8 +6,13 @@ import numpy as np
 import pytest
 
 import units
-from units.quantity.quantity import LinearQuantity, Quantity
-from units.quantity.unit import LinearUnit, Unit
+from units.quantity import (
+    LinearQuantity,
+    LinearUnit,
+    Quantity,
+    Unit,
+    UnitDefinition,
+)
 
 
 def all_subclasses(cls: type[object]) -> list[type[object]]:
@@ -164,18 +169,6 @@ def test_equality_ignores_floating_point_noise_across_units() -> None:
     )
 
 
-def test_equality_does_not_fail_on_a_scalar_value() -> None:
-    # A scalar value is outside the declared type but still compares.
-    scalar: float = 1.0
-    assert units.Length(
-        scalar,  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
-        units.LengthUnit.M,
-    ) == units.Length(
-        scalar,  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
-        units.LengthUnit.M,
-    )
-
-
 @pytest.mark.parametrize("quantity", QUANTITIES, ids=class_name)
 def test_in_unit_never_shares_memory_with_the_quantity(
     quantity: type[Quantity[Unit]],
@@ -247,3 +240,141 @@ def test_scale_includes_the_prefix() -> None:
     assert units.AreaUnit.SQUARE_METER.scale(units.MetricPrefix.KILO) == pytest.approx(
         1e6
     )
+
+
+def test_a_unit_is_found_by_its_symbol() -> None:
+    assert units.LengthUnit("ft") is units.LengthUnit.FOOT
+    assert units.LengthUnit.FOOT.value == "ft"
+
+
+@pytest.mark.parametrize("quantity", QUANTITIES, ids=class_name)
+def test_a_prefix_that_is_not_a_metric_prefix_is_rejected(
+    quantity: type[Quantity[Unit]],
+) -> None:
+    for prefix in ["k", None]:
+        with pytest.raises(TypeError, match="must be a MetricPrefix"):
+            _ = quantity(
+                value=np.array([1.0]),
+                unit=base_unit(quantity),
+                prefix=prefix,  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+            )
+
+
+@pytest.mark.parametrize(
+    "values", [[True], [1 + 2j], ["1"], [None], [np.timedelta64(1, "s")]]
+)
+def test_values_that_are_not_real_numbers_are_rejected(values: list[object]) -> None:
+    with pytest.raises(TypeError, match="integer or floating"):
+        _ = units.Time(value=np.array(values), unit=units.TimeUnit.S)
+
+
+# Angle is the only quantity limited to one-dimensional arrays.
+SCALAR_QUANTITIES: list[type[Quantity[Unit]]] = [
+    quantity for quantity in QUANTITIES if quantity is not units.Angle
+]
+
+
+@pytest.mark.parametrize("quantity", SCALAR_QUANTITIES, ids=class_name)
+def test_a_scalar_stays_a_zero_dimensional_array(
+    quantity: type[Quantity[Unit]],
+) -> None:
+    number: float = 300.0
+    for scalar in [
+        quantity(
+            value=number,  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+            unit=base_unit(quantity),
+        ),
+        quantity(value=np.array(number), unit=base_unit(quantity)),
+    ]:
+        assert scalar == quantity(value=np.array(number), unit=base_unit(quantity))
+        for unit in unit_enum(quantity):
+            converted = scalar.in_unit(unit)
+            assert isinstance(converted, np.ndarray)
+            assert converted.shape == ()
+            assert np.allclose(quantity(converted, unit).base_value, number)
+
+
+@pytest.mark.parametrize("quantity", QUANTITIES, ids=class_name)
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_conversion_keeps_the_floating_dtype(
+    quantity: type[Quantity[Unit]], dtype: type[np.floating]
+) -> None:
+    for unit in unit_enum(quantity):
+        value = quantity(value=np.array([300.0], dtype=dtype), unit=unit)
+        assert value.base_value.dtype == dtype
+        assert value.in_unit(base_unit(quantity)).dtype == dtype
+        restored = quantity.from_base(value.base_value)
+        restored.convert_unit(unit)
+        assert restored.value.dtype == dtype
+        assert restored == value
+
+
+@pytest.mark.parametrize("quantity", LINEAR_QUANTITIES, ids=class_name)
+@pytest.mark.parametrize("dtype", [np.uint8, np.int8, np.int32, np.int64])
+def test_arithmetic_on_integers_does_not_wrap_around(
+    quantity: type[LinearQuantity[LinearUnit]], dtype: type[np.integer]
+) -> None:
+    large = int(np.iinfo(dtype).max)
+    for unit in unit_enum(quantity):
+        value = quantity(value=np.array([large], dtype=dtype), unit=unit)
+        expected = np.array([large * 4.0])
+        assert np.allclose((value * 4).value, expected)
+        assert np.allclose((4 * value).value, expected)
+        assert np.allclose((value * np.array([4], dtype=dtype)).value, expected)
+        assert np.allclose((value + value).in_unit(unit), expected / 2.0)
+        assert np.allclose((value - value).value, np.array([0.0]))
+
+
+def test_negating_unsigned_integers_does_not_wrap_around() -> None:
+    value = units.Time(np.array([1, 200], dtype=np.uint8), units.TimeUnit.S)
+    assert np.array_equal((-value).second, np.array([-1.0, -200.0]))
+
+
+def test_in_unit_keeps_integers_exact_in_their_own_unit() -> None:
+    nanoseconds = np.array([2**60 + 1], dtype=np.int64)
+    value = units.Time(nanoseconds, units.TimeUnit.S, units.MetricPrefix.NANO)
+    assert np.array_equal(value.nanosecond, nanoseconds)
+
+
+def test_missing_values_pass_through_a_conversion() -> None:
+    length = units.Length(np.array([1.0, np.nan]), units.LengthUnit.M)
+    assert np.array_equal(length.cm, np.array([100.0, np.nan]), equal_nan=True)
+
+
+def test_equality_of_single_precision_values_still_tells_them_apart() -> None:
+    first = units.Length(np.array([1.0], dtype=np.float32), units.LengthUnit.M)
+    second = units.Length(np.array([1.0001], dtype=np.float32), units.LengthUnit.M)
+    assert first != second
+
+
+def test_a_linear_quantity_accepts_a_subclass_of_the_same_kind() -> None:
+    class Height(units.Length):
+        pass
+
+    height = Height(np.array([2.0]), units.LengthUnit.M)
+    length = units.Length(np.array([1.0]), units.LengthUnit.M)
+    assert type(length + height) is units.Length
+    assert type(height - length) is Height
+    assert np.allclose(height / length, np.array([2.0]))
+
+
+def test_a_new_quantity_needs_only_unit_definitions() -> None:
+    class ForceUnit(LinearUnit):
+        NEWTON = UnitDefinition("N", factor=1.0, is_prefixable=True)
+        KILOGRAM_FORCE = UnitDefinition("kgf", factor=9.80665)
+
+    class Force(LinearQuantity[ForceUnit], base_unit=ForceUnit.NEWTON):
+        pass
+
+    weight = Force(np.array([2.0]), ForceUnit.KILOGRAM_FORCE)
+    assert np.allclose(weight.base_value, np.array([19.6133]))
+    assert str(Force(np.array([2.0]), ForceUnit.NEWTON, units.MetricPrefix.KILO)) == (
+        "[2.] kN"
+    )
+
+
+def test_a_unit_declared_without_a_definition_is_rejected() -> None:
+    with pytest.raises(TypeError, match="UnitDefinition"):
+
+        class _BareUnit(LinearUnit):  # pyright: ignore[reportUnusedClass]
+            METER = "m"
