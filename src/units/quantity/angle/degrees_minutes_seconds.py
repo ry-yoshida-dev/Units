@@ -171,7 +171,10 @@ class DegreesMinutesSeconds:
         if not isinstance(other, DegreesMinutesSeconds):
             return False
         return self.degrees.shape == other.degrees.shape and np.allclose(
-            self.total_seconds, other.total_seconds, atol=EQUALITY_TOLERANCE_SECONDS
+            self.total_seconds,
+            other.total_seconds,
+            rtol=0.0,
+            atol=EQUALITY_TOLERANCE_SECONDS,
         )
 
     def __len__(self) -> int:

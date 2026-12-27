@@ -298,3 +298,17 @@ def test_normalized_rejects_non_1d_arrays() -> None:
             seconds=np.array([[0.0]]),
             is_negative=np.array([[False]]),
         )
+
+
+def test_equality_tells_apart_large_angles_by_less_than_a_second() -> None:
+    def longitude(seconds: float) -> DegreesMinutesSeconds:
+        return DegreesMinutesSeconds(
+            degrees=np.array([139.0]),
+            minutes=np.array([45.0]),
+            seconds=np.array([seconds]),
+            is_negative=np.array([False]),
+        )
+
+    assert longitude(0.0) != longitude(4.0)
+    assert longitude(0.0) != longitude(0.001)
+    assert longitude(0.0) == longitude(1e-7)
