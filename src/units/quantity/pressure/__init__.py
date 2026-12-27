@@ -1,4 +1,4 @@
-from .pressure import Pressure
+from .quantity import Pressure
 from .unit import PressureUnit
 
 __all__ = [

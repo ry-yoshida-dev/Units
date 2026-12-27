@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class TimeUnit(LinearUnit):
@@ -24,44 +23,8 @@ class TimeUnit(LinearUnit):
         The week, 7 days.
     """
 
-    S = "s"
-    MIN = "min"
-    HR = "h"
-    DAY = "day"
-    WEEK = "week"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of seconds in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to seconds.
-        """
-        match self:
-            case TimeUnit.S:
-                return 1.0
-            case TimeUnit.MIN:
-                return 60.0
-            case TimeUnit.HR:
-                return 3600.0
-            case TimeUnit.DAY:
-                return 86400.0
-            case TimeUnit.WEEK:
-                return 604800.0
-
-    @property
-    @override
-    def is_prefixable(self) -> bool:
-        """
-        Return whether this unit takes an SI prefix.
-
-        Returns
-        -------
-        bool
-            True only for the second.
-        """
-        return self is TimeUnit.S
+    S = UnitDefinition("s", factor=1.0, is_prefixable=True)
+    MIN = UnitDefinition("min", factor=60.0)
+    HR = UnitDefinition("h", factor=3600.0)
+    DAY = UnitDefinition("day", factor=86400.0)
+    WEEK = UnitDefinition("week", factor=604800.0)

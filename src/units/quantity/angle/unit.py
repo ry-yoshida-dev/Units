@@ -1,7 +1,7 @@
 import math
-from typing import override
 
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class AngleUnit(LinearUnit):
@@ -24,37 +24,12 @@ class AngleUnit(LinearUnit):
         The angle unit is turn, a full revolution of 360 degrees.
     """
 
-    DEGREE = "degree"
-    ARCMINUTE = "arcminute"
-    ARCSECOND = "arcsecond"
-    RADIAN = "radian"
-    GRADIAN = "gradian"
-    TURN = "turn"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of degrees in one unit.
-
-        Returns
-        -------
-        float
-            The conversion factor from this unit to degrees.
-        """
-        match self:
-            case AngleUnit.DEGREE:
-                return 1.0
-            case AngleUnit.ARCMINUTE:
-                return 1.0 / 60.0
-            case AngleUnit.ARCSECOND:
-                return 1.0 / 3600.0
-            case AngleUnit.RADIAN:
-                return math.degrees(1.0)
-            case AngleUnit.GRADIAN:
-                return 0.9
-            case AngleUnit.TURN:
-                return 360.0
+    DEGREE = UnitDefinition("degree", factor=1.0)
+    ARCMINUTE = UnitDefinition("arcminute", factor=1.0 / 60.0)
+    ARCSECOND = UnitDefinition("arcsecond", factor=1.0 / 3600.0)
+    RADIAN = UnitDefinition("radian", factor=math.degrees(1.0))
+    GRADIAN = UnitDefinition("gradian", factor=0.9)
+    TURN = UnitDefinition("turn", factor=360.0)
 
     @property
     def as_upper(self) -> str:

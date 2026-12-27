@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Self, overload, override
 from array_type import NumericArray
 
 from ...prefix import MetricPrefix
-from ..quantity import LinearQuantity
+from ..linear_quantity import LinearQuantity
 from .unit import TimeUnit
 
 if TYPE_CHECKING:

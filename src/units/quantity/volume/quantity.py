@@ -8,7 +8,7 @@ from ...prefix import MetricPrefix
 from ...types import as_numeric_array
 from ..area import Area
 from ..length import Length
-from ..quantity import LinearQuantity
+from ..linear_quantity import LinearQuantity
 from .unit import VolumeUnit
 
 

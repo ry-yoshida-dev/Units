@@ -1,4 +1,4 @@
-from .frequency import Frequency
+from .quantity import Frequency
 from .unit import FrequencyUnit
 
 __all__ = [

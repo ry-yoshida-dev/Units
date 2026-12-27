@@ -2,7 +2,7 @@
 
 ## Overview
 
-Pytest suite for the `units` package. The directories mirror `src/units`, so the tests of `src/units/quantity/length/length.py` live in `quantity/length/test_length.py`. Add new tests next to the mirrored path. Test modules are imported in `importlib` mode, so the same file name may appear in different directories and the directories need no `__init__.py`.
+Pytest suite for the `units` package. The directories mirror `src/units`, so the tests of `src/units/quantity/length/` live in `quantity/length/`. Add new tests next to the mirrored path. Test modules are imported in `importlib` mode, so the same file name may appear in different directories and the directories need no `__init__.py`.
 
 ## Components
 
@@ -15,7 +15,6 @@ Pytest suite for the `units` package. The directories mirror `src/units`, so the
 ## Examples
 
 ```bash
-pip install -e ".[dev]"
-pytest
-pytest tests/quantity/length
+uv run pytest
+uv run pytest tests/quantity/length
 ```

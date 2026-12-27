@@ -9,7 +9,7 @@ This module provides utilities for working with length values and units, includi
 | Component | Description |
 |-----------|-------------|
 | [unit.py](./unit.py) | Enum defining length units without prefixes (m, inch, ft, yd, mi, nmi, sun, shaku, ken, ri) with conversion to meters. |
-| [length.py](./length.py) | Container class for length values with a unit, a prefix and unit conversion. |
+| [quantity.py](./quantity.py) | Container class for length values with a unit, a prefix and unit conversion. |
 
 ## Examples
 

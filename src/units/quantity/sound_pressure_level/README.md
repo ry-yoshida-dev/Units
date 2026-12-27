@@ -9,7 +9,7 @@ This module provides utilities for working with sound pressure levels in air, re
 | Component | Description |
 |-----------|-------------|
 | [unit.py](./unit.py) | Enum defining level units (dB, B) with conversion to decibels. |
-| [sound_pressure_level.py](./sound_pressure_level.py) | Container class for levels with unit conversion, conversion to `Pressure`, energy addition and subtraction. |
+| [quantity.py](./quantity.py) | Container class for levels with unit conversion, conversion to `Pressure`, energy addition and subtraction. |
 
 ## Examples
 

@@ -1,4 +1,4 @@
-from .area import Area
+from .quantity import Area
 from .unit import AreaUnit
 
 __all__ = [

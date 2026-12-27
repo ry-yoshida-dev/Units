@@ -20,4 +20,5 @@ Tests for the `units.quantity` package. Each sub-directory covers one quantity, 
 | [pressure](./pressure/) | Tests for `Pressure` and `PressureUnit`. |
 | [sound_pressure_level](./sound_pressure_level/) | Tests for `SoundPressureLevel` and `SoundPressureLevelUnit`. |
 | [test_quantity.py](./test_quantity.py) | Contract tests applied to every `Quantity` subclass, so a new quantity is covered by them automatically. |
+| [test_conversion_factors.py](./test_conversion_factors.py) | Tests of every conversion factor against its exact published definition. |
 | [test_operations.py](./test_operations.py) | Tests for arithmetic that crosses quantities, such as `Length * Length` and `Length / Time`, and for rejecting arithmetic between unrelated quantities. |

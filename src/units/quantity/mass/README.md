@@ -9,7 +9,7 @@ This module provides utilities for working with mass values and units, including
 | Component | Description |
 |-----------|-------------|
 | [unit.py](./unit.py) | Enum defining mass units without prefixes (g, t, lb, oz, ct, momme, kin, kan) and their conversion to grams. |
-| [mass.py](./mass.py) | Container class for mass values with a unit, a prefix and unit conversion. |
+| [quantity.py](./quantity.py) | Container class for mass values with a unit, a prefix and unit conversion. |
 
 ## Examples
 

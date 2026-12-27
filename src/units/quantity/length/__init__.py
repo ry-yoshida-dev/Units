@@ -1,4 +1,4 @@
-from .length import Length
+from .quantity import Length
 from .unit import LengthUnit
 
 __all__ = [

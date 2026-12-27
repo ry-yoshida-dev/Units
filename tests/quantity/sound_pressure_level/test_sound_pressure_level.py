@@ -75,3 +75,19 @@ def test_level_has_no_scalar_product() -> None:
 
 def test_string_shows_the_symbol() -> None:
     assert str(decibels(60.0)) == "[60.] dB"
+
+
+@pytest.mark.filterwarnings("error")
+def test_two_silent_levels_combine_to_silence_without_a_warning() -> None:
+    silence = SoundPressureLevel(
+        value=np.array([-np.inf]), unit=SoundPressureLevelUnit.DECIBEL
+    )
+    assert np.array_equal((silence + silence).decibel, np.array([-np.inf]))
+
+
+@pytest.mark.filterwarnings("error")
+def test_loud_levels_combine_without_overflowing() -> None:
+    level = SoundPressureLevel(
+        value=np.array([400.0], dtype=np.float32), unit=SoundPressureLevelUnit.DECIBEL
+    )
+    assert np.allclose((level + level).decibel, np.array([403.0103]))

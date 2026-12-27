@@ -1,4 +1,4 @@
-from .sound_pressure_level import REFERENCE_SOUND_PRESSURE_PASCAL, SoundPressureLevel
+from .quantity import REFERENCE_SOUND_PRESSURE_PASCAL, SoundPressureLevel
 from .unit import SoundPressureLevelUnit
 
 __all__ = [

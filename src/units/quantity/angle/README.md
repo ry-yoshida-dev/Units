@@ -8,7 +8,7 @@ This module provides utilities for working with angles, including unit conversio
 
 | Component | Description |
 |-----------|-------------|
-| [angle.py](./angle.py) | Container class for angles with unit conversion, conversion to and from degrees-minutes-seconds, and trigonometric operations (sin, cos, tan). |
+| [quantity.py](./quantity.py) | Container class for angles with unit conversion, conversion to and from degrees-minutes-seconds, and trigonometric operations (sin, cos, tan). |
 | [degrees_minutes_seconds.py](./degrees_minutes_seconds.py) | Validated signed sexagesimal (degrees, minutes, seconds) value with carrying normalization. |
 | [unit.py](./unit.py) | Enum defining angle units (degree, arcminute, arcsecond, radian, gradian, turn) with conversion to degrees. |
 

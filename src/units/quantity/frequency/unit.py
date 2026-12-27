@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class FrequencyUnit(LinearUnit):
@@ -20,36 +19,6 @@ class FrequencyUnit(LinearUnit):
         The beat per minute.
     """
 
-    HERTZ = "Hz"
-    RPM = "rpm"
-    BPM = "bpm"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of hertz in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to hertz.
-        """
-        match self:
-            case FrequencyUnit.HERTZ:
-                return 1
-            case FrequencyUnit.RPM | FrequencyUnit.BPM:
-                return 1 / 60
-
-    @property
-    @override
-    def is_prefixable(self) -> bool:
-        """
-        Return whether this unit takes an SI prefix.
-
-        Returns
-        -------
-        bool
-            True only for the hertz.
-        """
-        return self is FrequencyUnit.HERTZ
+    HERTZ = UnitDefinition("Hz", factor=1.0, is_prefixable=True)
+    RPM = UnitDefinition("rpm", factor=1 / 60)
+    BPM = UnitDefinition("bpm", factor=1 / 60)

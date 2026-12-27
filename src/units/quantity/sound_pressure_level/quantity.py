@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from array_type import NumericArray
 
@@ -8,7 +10,9 @@ from ..pressure import Pressure
 from ..quantity import Quantity
 from .unit import SoundPressureLevelUnit
 
-REFERENCE_SOUND_PRESSURE_PASCAL = 20e-6
+REFERENCE_SOUND_PRESSURE_PASCAL: float = 20e-6
+# The level of an energy ratio of e, since a level is 10 log10 of the energy ratio.
+DECIBEL_PER_NATURAL_LOG: float = 10.0 / math.log(10.0)
 
 
 class SoundPressureLevel(
@@ -53,8 +57,13 @@ class SoundPressureLevel(
         """
         if type(other) is not type(self):
             return NotImplemented
-        energy = 10.0 ** (self.base_value / 10.0) + 10.0 ** (other.base_value / 10.0)
-        return self.from_base(as_numeric_array(10.0 * np.log10(energy)))
+        # Summing the energies in the logarithmic domain keeps loud levels from overflowing
+        # and two silent levels, which are negative infinity, from dividing by zero.
+        combined = np.logaddexp(
+            self.base_value / DECIBEL_PER_NATURAL_LOG,
+            other.base_value / DECIBEL_PER_NATURAL_LOG,
+        )
+        return self.from_base(as_numeric_array(combined * DECIBEL_PER_NATURAL_LOG))
 
     def __sub__(self, other: SoundPressureLevel) -> NumericArray:
         """

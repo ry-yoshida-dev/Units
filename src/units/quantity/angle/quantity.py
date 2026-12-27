@@ -1,17 +1,21 @@
 from __future__ import annotations
 
-from typing import Self, override
+from typing import Self
 
 import numpy as np
 from array_type import NumericArray
 
-from ...types import as_numeric_array
-from ..quantity import LinearQuantity
+from ...types import as_floating_array, as_numeric_array
+from ..linear_quantity import LinearQuantity
 from .degrees_minutes_seconds import DegreesMinutesSeconds
 from .unit import AngleUnit
 
 
-class Angle(LinearQuantity[AngleUnit], base_unit=AngleUnit.DEGREE):
+class Angle(
+    LinearQuantity[AngleUnit],
+    base_unit=AngleUnit.DEGREE,
+    sum_unit=AngleUnit.RADIAN,
+):
     """
     Container class for one-dimensional arrays of angles, which may be negative.
 
@@ -27,7 +31,7 @@ class Angle(LinearQuantity[AngleUnit], base_unit=AngleUnit.DEGREE):
     def from_degrees_minutes_seconds(
         cls,
         sexagesimal: DegreesMinutesSeconds,
-    ) -> Angle:
+    ) -> Self:
         """
         Build an angle from sexagesimal degrees, minutes and seconds.
 
@@ -38,10 +42,10 @@ class Angle(LinearQuantity[AngleUnit], base_unit=AngleUnit.DEGREE):
 
         Returns
         -------
-        Angle
+        Self
             The angle in degrees.
         """
-        angle: Angle = cls(value=sexagesimal.total_seconds, unit=AngleUnit.ARCSECOND)
+        angle: Self = cls(value=sexagesimal.total_seconds, unit=AngleUnit.ARCSECOND)
         angle.convert_unit(AngleUnit.DEGREE)
         return angle
 
@@ -96,49 +100,17 @@ class Angle(LinearQuantity[AngleUnit], base_unit=AngleUnit.DEGREE):
     @property
     def sin(self) -> NumericArray:
         """Return the sine of the angle."""
-        return np.sin(self.radian)
+        return np.sin(as_floating_array(self.radian))
 
     @property
     def cos(self) -> NumericArray:
         """Return the cosine of the angle."""
-        return np.cos(self.radian)
+        return np.cos(as_floating_array(self.radian))
 
     @property
     def tan(self) -> NumericArray:
         """Return the tangent of the angle."""
-        return np.tan(self.radian)
-
-    @override
-    def __add__(self, other: LinearQuantity[AngleUnit]) -> Self:
-        """
-        Add two angles.
-
-        Returns
-        -------
-        Self
-            The sum of the two angles in radians.
-        """
-        if not isinstance(other, Angle):
-            return NotImplemented
-        return type(self)(
-            value=as_numeric_array(self.radian + other.radian), unit=AngleUnit.RADIAN
-        )
-
-    @override
-    def __sub__(self, other: LinearQuantity[AngleUnit]) -> Self:
-        """
-        Subtract two angles.
-
-        Returns
-        -------
-        Self
-            The difference of the two angles in radians.
-        """
-        if not isinstance(other, Angle):
-            return NotImplemented
-        return type(self)(
-            value=as_numeric_array(self.radian - other.radian), unit=AngleUnit.RADIAN
-        )
+        return np.tan(as_floating_array(self.radian))
 
     def __len__(self) -> int:
         """Return the number of angles."""

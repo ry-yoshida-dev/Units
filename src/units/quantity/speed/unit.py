@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class SpeedUnit(LinearUnit):
@@ -21,31 +20,8 @@ class SpeedUnit(LinearUnit):
         The knot, one nautical mile per hour.
     """
 
-    METER_PER_SECOND = "m/s"
-    KILOMETER_PER_HOUR = "km/h"
-    MILE_PER_HOUR = "mph"
-    FOOT_PER_SECOND = "ft/s"
-    KNOT = "kn"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of meters per second in one of this unit.
-
-        Returns
-        -------
-        float
-            The conversion factor to meters per second.
-        """
-        match self:
-            case SpeedUnit.METER_PER_SECOND:
-                return 1
-            case SpeedUnit.KILOMETER_PER_HOUR:
-                return 1000 / 3600
-            case SpeedUnit.MILE_PER_HOUR:
-                return 0.44704
-            case SpeedUnit.FOOT_PER_SECOND:
-                return 0.3048
-            case SpeedUnit.KNOT:
-                return 1852 / 3600
+    METER_PER_SECOND = UnitDefinition("m/s", factor=1.0)
+    KILOMETER_PER_HOUR = UnitDefinition("km/h", factor=1000 / 3600)
+    MILE_PER_HOUR = UnitDefinition("mph", factor=0.44704)
+    FOOT_PER_SECOND = UnitDefinition("ft/s", factor=0.3048)
+    KNOT = UnitDefinition("kn", factor=1852 / 3600)

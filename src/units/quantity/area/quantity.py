@@ -6,7 +6,7 @@ from array_type import NumericArray
 
 from ...prefix import MetricPrefix
 from ...types import as_numeric_array
-from ..quantity import LinearQuantity
+from ..linear_quantity import LinearQuantity
 from .unit import AreaUnit
 
 if TYPE_CHECKING:
@@ -101,14 +101,11 @@ class Area(LinearQuantity[AreaUnit], base_unit=AreaUnit.SQUARE_METER, is_signed=
         Volume | Area
             A Volume in its base unit, or for a scalar, an Area in the same unit and prefix.
         """
-        # Imported here because these quantities refer back to Area.
+        # Imported here because Length refers back to Area.
         from ..length import Length
-        from ..volume import Volume
 
         if isinstance(other, Length):
-            return Volume.from_base(
-                as_numeric_array(self.base_value * other.base_value)
-            )
+            return other * self
         return super().__mul__(other)
 
     # mypy forbids operator overrides that widen the operand types, which the

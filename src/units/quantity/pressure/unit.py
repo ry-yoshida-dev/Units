@@ -1,6 +1,5 @@
-from typing import override
-
-from ..unit import LinearUnit
+from ..linear_unit import LinearUnit
+from ..unit_definition import UnitDefinition
 
 
 class PressureUnit(LinearUnit):
@@ -29,50 +28,12 @@ class PressureUnit(LinearUnit):
         The pound-force per square inch.
     """
 
-    PASCAL = "Pa"
-    BAR = "bar"
-    ATMOSPHERE = "atm"
-    TORR = "Torr"
-    MILLIMETER_OF_MERCURY = "mmHg"
-    KILOGRAM_FORCE_PER_SQUARE_CENTIMETER = "kgf/cm2"
-    POUND_PER_SQUARE_INCH = "psi"
-
-    @property
-    @override
-    def factor(self) -> float:
-        """
-        Return the number of pascals in one of this unit, without a prefix.
-
-        Returns
-        -------
-        float
-            The conversion factor to pascals.
-        """
-        match self:
-            case PressureUnit.PASCAL:
-                return 1
-            case PressureUnit.BAR:
-                return 1e5
-            case PressureUnit.ATMOSPHERE:
-                return 101325
-            case PressureUnit.TORR:
-                return 101325 / 760
-            case PressureUnit.MILLIMETER_OF_MERCURY:
-                return 133.322387415
-            case PressureUnit.KILOGRAM_FORCE_PER_SQUARE_CENTIMETER:
-                return 98066.5
-            case PressureUnit.POUND_PER_SQUARE_INCH:
-                return 0.45359237 * 9.80665 / 0.0254**2
-
-    @property
-    @override
-    def is_prefixable(self) -> bool:
-        """
-        Return whether this unit takes an SI prefix.
-
-        Returns
-        -------
-        bool
-            True only for the pascal and the bar.
-        """
-        return self in (PressureUnit.PASCAL, PressureUnit.BAR)
+    PASCAL = UnitDefinition("Pa", factor=1.0, is_prefixable=True)
+    BAR = UnitDefinition("bar", factor=1e5, is_prefixable=True)
+    ATMOSPHERE = UnitDefinition("atm", factor=101325.0)
+    TORR = UnitDefinition("Torr", factor=101325 / 760)
+    MILLIMETER_OF_MERCURY = UnitDefinition("mmHg", factor=133.322387415)
+    KILOGRAM_FORCE_PER_SQUARE_CENTIMETER = UnitDefinition("kgf/cm2", factor=98066.5)
+    POUND_PER_SQUARE_INCH = UnitDefinition(
+        "psi", factor=0.45359237 * 9.80665 / 0.0254**2
+    )

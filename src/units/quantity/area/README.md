@@ -12,7 +12,7 @@ An area is given a unit and a `MetricPrefix` separately. The prefix scales the s
 | Component | Description |
 |-----------|-------------|
 | [unit.py](./unit.py) | Enum defining area units without prefixes (m², a, ft², acre, tsubo, jo, se, tan, cho), their conversion to square meters and the power a prefix is raised to. |
-| [area.py](./area.py) | Container class for area values with a unit, a prefix and unit conversion. |
+| [quantity.py](./quantity.py) | Container class for area values with a unit, a prefix and unit conversion. |
 
 ## Examples
 

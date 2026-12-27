@@ -1,4 +1,4 @@
-from .time import Time
+from .quantity import Time
 from .unit import TimeUnit
 
 __all__ = [
